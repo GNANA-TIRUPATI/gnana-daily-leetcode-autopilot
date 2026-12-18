@@ -1,0 +1,15 @@
+# Java
+*.class
+*.jar
+out/
+build/
+
+# Local editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local generated reports
+reports/*
+!reports/.gitkeep
