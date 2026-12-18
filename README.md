@@ -5,44 +5,49 @@ A cloud-hosted Java workspace for the LeetCode Daily Challenge.
 ## What this repository currently automates
 
 - Runs in GitHub Actions every day at **8:00 PM India Standard Time (IST)**.
-- Creates a dated run report and validates any Java solution committed in `solutions/`.
-- Compiles and runs local Java tests using the JDK.
-- Keeps the laptop out of the execution loop: scheduled jobs run on GitHub-hosted runners.
+- Compiles and runs standalone Java solution files committed in `solutions/`.
+- Uploads a validation report as a GitHub Actions artifact.
+- Runs on GitHub-hosted infrastructure, so your laptop does not need to be on.
 
-## Important limitation: LeetCode submission
+## Important limitation: LeetCode access and submission
 
-This project does **not** claim to submit solutions to LeetCode automatically. No supported, authenticated submission interface has been configured or verified. GitHub Actions can run code in the cloud, but it cannot submit to your LeetCode account merely by running tests.
+This repository does **not** fetch LeetCode problem statements or submit solutions to your account. LeetCode's current Terms of Service prohibit crawling/scraping and processes that operate while you are not logged into the platform. No official supported submission interface for this unattended workflow has been verified.
 
-Do not add LeetCode session cookies, passwords, or browser tokens to source files. Do not use unofficial private endpoints or bypass platform protections. Until LeetCode offers or documents a permitted submission mechanism for this use, submit the verified Java solution manually on the official site.
+Do not add LeetCode session cookies, passwords, or browser tokens to source files. Do not use unofficial private endpoints or bypass platform protections. The safe supported workflow here is to prepare and test Java code locally/in CI, then submit it yourself through the official LeetCode interface.
 
 ## Repository structure
 
 ```
 .github/workflows/daily.yml   # 8 PM IST cloud schedule
-solutions/                    # One Java solution per problem
-tests/                        # Optional test input / notes
+solutions/                    # Standalone Java solutions
 reports/                      # Generated run reports (workflow artifact)
 scripts/                      # Validation scripts
 ```
 
 ## Add a solution
 
-1. Create `solutions/<ProblemName>.java`.
-2. Include a standalone class with a `main` method for local test execution, or adapt the validator for your preferred format.
+1. Create `solutions/<ClassName>.java`.
+2. Use a standalone public class whose name matches the filename, with a `main` method containing sample assertions or tests.
 3. Push to the default branch.
-4. The scheduled workflow compiles and runs available solution files and uploads a report.
+4. The scheduled workflow compiles and runs available files and uploads a report.
 
-For LeetCode's usual `class Solution` format, use the problem-specific harness supplied in the file or copy the method into LeetCode's editor for final submission.
+LeetCode's usual `class Solution` submission format often has no `main` method and may not compile standalone. Wrap it in a problem-specific test harness before placing it in this CI validation folder.
 
 ## Schedule
 
-The workflow cron expression is `30 14 * * *` (UTC), equivalent to 20:00 IST (UTC+5:30). GitHub scheduled workflows may start later than the exact minute due to platform load. GitHub Actions must remain enabled for this repository.
+The workflow uses GitHub Actions' timezone-aware schedule:
+
+- Cron: `0 20 * * *`
+- Timezone: `Asia/Kolkata`
+
+GitHub may delay scheduled workflow starts during periods of high Actions load. GitHub Actions must remain enabled for this repository. The workflow runs from the default branch.
 
 ## Current status
 
 - [x] GitHub repository created
-- [x] Cloud schedule and Java validation scaffold
-- [ ] Official daily-challenge source integration
-- [ ] A verified, permitted LeetCode submission mechanism
+- [x] Daily 8 PM IST cloud Java-validation workflow committed
+- [x] Validation report artifact configured
+- [ ] Automated AI challenge solving
+- [ ] Official supported LeetCode submission mechanism
 
-The last two items are intentionally not represented as complete. The scheduled workflow is a runner and validator, not an autonomous AI model or LeetCode submitter.
+The final two items are not implemented. This workflow is a Java runner and validator, not an autonomous AI model or LeetCode submitter.
