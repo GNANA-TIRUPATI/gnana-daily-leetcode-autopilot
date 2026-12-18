@@ -2,8 +2,8 @@ name: Daily Java Validation
 
 on:
   schedule:
-    # 20:00 IST = 14:30 UTC
-    - cron: "30 14 * * *"
+    - cron: "0 20 * * *"
+      timezone: "Asia/Kolkata"
   workflow_dispatch:
 
 permissions:
