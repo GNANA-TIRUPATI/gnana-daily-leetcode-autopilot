@@ -1,0 +1,40 @@
+name: Daily Java Validation
+
+on:
+  schedule:
+    # 20:00 IST = 14:30 UTC
+    - cron: "30 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-java-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Compile and test Java solutions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Validate Java solutions
+        run: bash scripts/validate_java.sh
+
+      - name: Upload validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-validation-report
+          path: reports/*.txt
+          if-no-files-found: warn
+          retention-days: 30
