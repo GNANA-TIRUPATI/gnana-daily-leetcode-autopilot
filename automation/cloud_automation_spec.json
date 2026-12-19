@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "automation_id": "gnana-daily-autosubmitter-7am-ist",
+  "display_name": "GNANA Daily AutoSubmitter (7 AM IST)",
+  "status": "NOT_PROVISIONED_REQUIRES_CLOUD_UI",
+  "execution_surface": "ANTIGRAVITY_REMOTE_AGENT_CLOUD",
+  "laptop_dependency": false,
+  "repository": "GNANA-TIRUPATI/gnana-daily-leetcode-autopilot",
+  "schedule": {
+    "frequency": "daily",
+    "time": "07:00",
+    "timezone": "Asia/Kolkata",
+    "cron": "CRON_TZ=Asia/Kolkata 0 7 * * *"
+  },
+  "default_execution_mode": "DEVELOPMENT_MOCK_MODE",
+  "policy_gate": "BLOCKED_UNSUPPORTED_SUBMISSION",
+  "overlap_policy": "single_daily_schedule_only",
+  "recommended_model": "flash",
+  "expected_output": "Structured daily execution audit record stored separately under runtime history (mock vs real) with actual UTC/IST start and completion timestamps.",
+  "prompt": "You are running as GNANA Daily AutoSubmitter on Google-managed Antigravity Remote Agent cloud infrastructure attached to repository GNANA-TIRUPATI/gnana-daily-leetcode-autopilot.\n\n1. Determine the current India calendar date (Asia/Kolkata, YYYY-MM-DD) and record actual execution start time in UTC and IST.\n2. Run the autonomous pipeline in DEVELOPMENT_MOCK_MODE ONLY: `python3 -m gnana_autosubmitter run --mode DEVELOPMENT_MOCK_MODE --fixture-dir fixtures/mock_challenges --output-dir reports` (NEVER pass or request real LeetCode credentials, cookies, or session tokens; NEVER scrape leetcode.com or call undocumented private GraphQL/submit endpoints).\n3. Confirm submission feasibility check reports BLOCKED_UNSUPPORTED_SUBMISSION (unless an officially sanctioned LeetCode API has been independently verified and explicitly approved by the owner).\n4. Confirm challenge date matches today's Asia/Kolkata date strictly (otherwise halt with CHALLENGE_VERIFICATION_FAILED).\n5. Verify Java compilation, independent test harness execution (max 3 repair attempts), mock authentication, mock submission, and MOCK_* verdict verification (never label mock results as real ACCEPTED).\n6. Record actual completion time in UTC and IST and output a concise structured JSON summary of the run status, submission_source (MOCK_JUDGE), submission_id, verdict, and any failures.",
+  "secrets_required": [],
+  "notes": "Do NOT copy this into local ~/.gemini/config/sidecars/ as a substitute for cloud execution. Configure it on https://antigravity.google.com (Remote Agents) or Antigravity App switched to Remote mode."
+}

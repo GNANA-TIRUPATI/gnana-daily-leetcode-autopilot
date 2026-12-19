@@ -1,0 +1,35 @@
+{
+  "challenge_date": "2026-12-24",
+  "title": "Subarray Sum Equals K",
+  "problem_number": 560,
+  "slug": "subarray-sum-equals-k",
+  "url": "https://leetcode.com/problems/subarray-sum-equals-k/",
+  "difficulty": "Medium",
+  "source": "mock_fixture",
+  "source_verified": true,
+  "is_mock_fixture": true,
+  "problem_type": "subarray_sum_equals_k",
+  "problem_statement": "MOCK_FIXTURE: Return the total number of contiguous subarrays whose sum equals k.",
+  "input_format": "int[] nums, int k",
+  "output_format": "int count",
+  "constraints": [
+    "1 <= nums.length <= 2 * 10^4",
+    "-10^9 <= nums[i], k <= 10^9"
+  ],
+  "signature": {
+    "class_name": "Solution",
+    "method_name": "subarraySum",
+    "return_java_type": "int",
+    "parameters": [
+      { "name": "nums", "java_type": "int[]" },
+      { "name": "k", "java_type": "int" }
+    ]
+  },
+  "examples": [
+    { "name": "example_1", "args": { "nums": [1, 1, 1], "k": 2 }, "expected": 2 },
+    { "name": "example_2", "args": { "nums": [1, 2, 3], "k": 3 }, "expected": 2 }
+  ],
+  "hidden_tests": [
+    { "name": "hidden_negatives", "args": { "nums": [1, -1, 1, -1, 1], "k": 0 }, "expected": 6 }
+  ]
+}

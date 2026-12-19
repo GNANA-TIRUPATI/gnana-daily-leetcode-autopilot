@@ -1,0 +1,35 @@
+{
+  "challenge_date": "2026-12-22",
+  "title": "Binary Search",
+  "problem_number": 704,
+  "slug": "binary-search",
+  "url": "https://leetcode.com/problems/binary-search/",
+  "difficulty": "Easy",
+  "source": "mock_fixture",
+  "source_verified": true,
+  "is_mock_fixture": true,
+  "problem_type": "binary_search",
+  "problem_statement": "MOCK_FIXTURE: Given an ascending sorted array nums and target, return index of target or -1.",
+  "input_format": "int[] nums (ascending), int target",
+  "output_format": "int index or -1",
+  "constraints": [
+    "0 <= nums.length <= 10^4",
+    "-2^31 <= nums[i], target <= 2^31 - 1"
+  ],
+  "signature": {
+    "class_name": "Solution",
+    "method_name": "search",
+    "return_java_type": "int",
+    "parameters": [
+      { "name": "nums", "java_type": "int[]" },
+      { "name": "target", "java_type": "int" }
+    ]
+  },
+  "examples": [
+    { "name": "example_1", "args": { "nums": [-1, 0, 3, 5, 9, 12], "target": 9 }, "expected": 4 },
+    { "name": "example_2", "args": { "nums": [-1, 0, 3, 5, 9, 12], "target": 2 }, "expected": -1 }
+  ],
+  "hidden_tests": [
+    { "name": "hidden_boundaries", "args": { "nums": [-2147483648, -1, 0, 2147483647], "target": -2147483648 }, "expected": 0 }
+  ]
+}

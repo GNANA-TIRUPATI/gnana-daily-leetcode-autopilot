@@ -1,53 +1,85 @@
-# GNANA Daily LeetCode Autopilot
+# GNANA — Autonomous LeetCode AutoSubmitter
 
-A cloud-hosted Java workspace for the LeetCode Daily Challenge.
+A modular, security-first, policy-gated Java problem-solving and mock submission framework designed for **GNANA-TIRUPATI/gnana-daily-leetcode-autopilot**.
 
-## What this repository currently automates
+## Current Completion Status (Honest Reporting)
 
-- Runs in GitHub Actions every day at **8:00 PM India Standard Time (IST)**.
-- Compiles and runs standalone Java solution files committed in `solutions/`.
-- Uploads a validation report as a GitHub Actions artifact.
-- Runs on GitHub-hosted infrastructure, so your laptop does not need to be on.
+| Level | Description | Status |
+| --- | --- | --- |
+| **Level 1** | Google-managed cloud infrastructure (`7:00 AM IST` Remote Agent Automation, laptop off) | **Not Active (Requires Cloud UI / Eligible Plan)** — See [docs/CLOUD_AUTOMATION_SETUP.md](docs/CLOUD_AUTOMATION_SETUP.md). No local-only sidecar fallback was installed. |
+| **Level 2** | Autonomous solving (date verification, analysis, algorithm planning, Java codegen, compilation, independent tests, 3-attempt repair) | **Implemented (Mock Fixtures)** — Verified end-to-end on real `javac`/`java` across 6 algorithmic problem types. Live official challenge fetching is policy-blocked (no official API). |
+| **Level 3** | Mock submission (dummy auth, session expiry, `MOCK_JUDGE`, `MOCK_*` verdict verification, fault handling, secret masking) | **Implemented & Tested** — Runs strictly in `DEVELOPMENT_MOCK_MODE` with isolated mock/real ledgers. |
+| **Level 4** | Authorized real LeetCode submission & real verdict verification | **Blocked (`BLOCKED_UNSUPPORTED_SUBMISSION`)** — See [docs/FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md). |
 
-## Important limitation: LeetCode access and submission
+## Official LeetCode Policy Feasibility Outcome
 
-This repository does **not** fetch LeetCode problem statements or submit solutions to your account. LeetCode's current Terms of Service prohibit crawling/scraping and processes that operate while you are not logged into the platform. No official supported submission interface for this unattended workflow has been verified.
+**`BLOCKED_UNSUPPORTED_SUBMISSION`**
 
-Do not add LeetCode session cookies, passwords, or browser tokens to source files. Do not use unofficial private endpoints or bypass platform protections. The safe supported workflow here is to prepare and test Java code locally/in CI, then submit it yourself through the official LeetCode interface.
+- LeetCode provides **no official public developer API**, OAuth authorization flow, or Daily Challenge RSS feed.
+- `https://leetcode.com/robots.txt` explicitly disallows `/submissions`, `/api/`, `/*/api`, `/problems/*/interpret_solution`, and `/problems/*/submit`.
+- LeetCode's Terms of Service prohibit crawling/scraping/spidering, reverse engineering, and automated processes operating while not logged into the platform.
+- `AuthorizedSubmissionAdapter` remains **fail-closed and disabled**. Do **not** add real passwords, `LEETCODE_SESSION`, `csrftoken`, or unofficial private endpoints to this repository.
 
-## Repository structure
+## Preserved Repository Assets
 
+- [`scripts/validate_java.sh`](scripts/validate_java.sh) — standalone Java compile/run validator (preserved unchanged).
+- [`solutions/`](solutions/README.md) — standalone Java solution directory (preserved).
+- [`reports/`](reports/) — execution report output directory (generated files remain gitignored).
+- [`.github/workflows/daily.yml`](.github/workflows/daily.yml) — retained as cloud CI validation (`push`, `pull_request`, `workflow_dispatch`) running both `scripts/validate_java.sh` and the Python/Java mock integration test suite. The previous **8:00 PM IST** cron schedule was retired to avoid conflicting daily schedules with the **7:00 AM IST** Antigravity cloud automation spec.
+
+## Quick Start (Mock Mode Only)
+
+Requirements: **Python 3.11+** and **JDK 21+** (`java`, `javac`). Zero mandatory runtime pip packages.
+
+```bash
+# 1. Verify official submission feasibility status
+python -m gnana_autosubmitter feasibility
+
+# 2. Run the 12-step pipeline in DEVELOPMENT_MOCK_MODE
+python -m gnana_autosubmitter run --mode DEVELOPMENT_MOCK_MODE
+
+# 3. Run the comprehensive mock integration test suite (all 16 scenarios)
+python -m pytest -v
+
+# 4. Run preserved standalone Java validation script (Linux/macOS/Git Bash)
+bash scripts/validate_java.sh
 ```
-.github/workflows/daily.yml   # 8 PM IST cloud schedule
-solutions/                    # Standalone Java solutions
-reports/                      # Generated run reports (workflow artifact)
-scripts/                      # Validation scripts
+
+> Use `python3` instead of `python` on Linux/macOS containers.
+
+## Project Structure
+
+```text
+.
+├── .agents/environment.json         # Antigravity Remote Agent container setup
+├── .github/workflows/daily.yml      # CI validation (Java + mock integration tests)
+├── automation/
+│   └── cloud_automation_spec.json   # 7:00 AM IST Remote Agent schedule specification
+├── docs/
+│   ├── ARCHITECTURE.md              # Pipeline diagram, modules & completion levels
+│   ├── CLOUD_AUTOMATION_SETUP.md    # Phase 1 & 2 audit & cloud setup guide
+│   └── FEASIBILITY_REPORT.md        # Phase 3 official policy feasibility report
+├── fixtures/mock_challenges/        # Clearly labelled MOCK_FIXTURE challenge specs
+├── gnana_autosubmitter/             # Modular Python package (zero runtime deps)
+│   ├── agent/                       # DateManager, ExecutionManager, DailyExecutionOrchestrator
+│   ├── challenge/                   # DailyChallengeResolver, ChallengeVerifier
+│   ├── intelligence/                # ProblemAnalyzer, AlgorithmPlanner, JavaSolutionEngine
+│   ├── testing/                     # JavaCompiler, TestGenerator, JavaTestEngine
+│   ├── submission/                  # FeasibilityChecker, MockAuth, MockJudge, adapters
+│   ├── verification/                # VerdictVerifier (strict mock/real separation)
+│   ├── storage/                     # Isolated mock/ and real/ JSONL history stores
+│   └── monitoring/                  # MaskedSecret, SecretRedactor, RateLimiter, FailureHandler
+├── reports/                         # Generated reports (gitignored except .gitkeep)
+├── scripts/validate_java.sh         # Preserved standalone Java validator
+├── solutions/                       # Preserved standalone Java solutions directory
+├── tests/                           # 16-scenario mock integration test suite
+├── AGENTS.md                        # Guardrails loaded automatically by Remote Agents
+├── pyproject.toml
+└── requirements.txt
 ```
 
-## Add a solution
+## Documentation
 
-1. Create `solutions/<ClassName>.java`.
-2. Use a standalone public class whose name matches the filename, with a `main` method containing sample assertions or tests.
-3. Push to the default branch.
-4. The scheduled workflow compiles and runs available files and uploads a report.
-
-LeetCode's usual `class Solution` submission format often has no `main` method and may not compile standalone. Wrap it in a problem-specific test harness before placing it in this CI validation folder.
-
-## Schedule
-
-The workflow uses GitHub Actions' timezone-aware schedule:
-
-- Cron: `0 20 * * *`
-- Timezone: `Asia/Kolkata`
-
-GitHub may delay scheduled workflow starts during periods of high Actions load. GitHub Actions must remain enabled for this repository. The workflow runs from the default branch.
-
-## Current status
-
-- [x] GitHub repository created
-- [x] Daily 8 PM IST cloud Java-validation workflow committed
-- [x] Validation report artifact configured
-- [ ] Automated AI challenge solving
-- [ ] Official supported LeetCode submission mechanism
-
-The final two items are not implemented. This workflow is a Java runner and validator, not an autonomous AI model or LeetCode submitter.
+- [Official Feasibility Report](docs/FEASIBILITY_REPORT.md)
+- [Cloud Automation Audit & Setup](docs/CLOUD_AUTOMATION_SETUP.md)
+- [Architecture & Module Map](docs/ARCHITECTURE.md)

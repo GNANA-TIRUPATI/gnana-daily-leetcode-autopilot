@@ -1,21 +1,28 @@
-name: Daily Java Validation
+name: CI Validation (Java & Mock Integration Tests)
+
+# Note: The former daily 8:00 PM IST cron schedule was retired to avoid
+# overlapping daily schedules. The single daily schedule (7:00 AM IST) is
+# reserved for Google-managed Antigravity Remote Agents
+# (see automation/cloud_automation_spec.json and docs/CLOUD_AUTOMATION_SETUP.md).
+# A passing GitHub Actions CI run does NOT represent a real LeetCode submission.
 
 on:
-  schedule:
-    - cron: "0 20 * * *"
-      timezone: "Asia/Kolkata"
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: daily-java-validation
-  cancel-in-progress: false
+  group: ci-validation-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
-    name: Compile and test Java solutions
+    name: Validate standalone Java and mock test suite
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -27,14 +34,28 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Validate Java solutions
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip -r requirements.txt
+
+      - name: Validate standalone Java solutions
         run: bash scripts/validate_java.sh
+
+      - name: Verify feasibility policy gate
+        run: python -m gnana_autosubmitter feasibility
+
+      - name: Run mock integration test suite
+        run: python -m pytest -v
 
       - name: Upload validation report
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: daily-validation-report
+          name: ci-validation-report
           path: reports/*.txt
           if-no-files-found: warn
           retention-days: 30

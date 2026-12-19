@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gnana-autosubmitter"
+version = "0.1.0"
+description = "GNANA Autonomous LeetCode AutoSubmitter (mock-first, policy-gated Java solver & verifier)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+gnana-autosubmitter = "gnana_autosubmitter.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["gnana_autosubmitter*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

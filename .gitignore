@@ -4,12 +4,29 @@
 out/
 build/
 
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+dist/
+
+# Secrets / local env (never commit credentials)
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
 # Local editor / OS files
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 
-# Local generated reports
+# Runtime generated reports, logs, and histories
 reports/*
 !reports/.gitkeep
+state/

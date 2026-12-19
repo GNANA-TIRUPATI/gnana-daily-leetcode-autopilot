@@ -1,0 +1,40 @@
+{
+  "challenge_date": "2026-12-20",
+  "title": "Valid Parentheses",
+  "problem_number": 20,
+  "slug": "valid-parentheses",
+  "url": "https://leetcode.com/problems/valid-parentheses/",
+  "difficulty": "Easy",
+  "source": "mock_fixture",
+  "source_verified": true,
+  "is_mock_fixture": true,
+  "problem_type": "valid_parentheses",
+  "problem_statement": "MOCK_FIXTURE: Determine if a string containing only parentheses characters is valid.",
+  "input_format": "String s containing '()[]{}'",
+  "output_format": "boolean",
+  "constraints": [
+    "0 <= s.length <= 10^4"
+  ],
+  "signature": {
+    "class_name": "Solution",
+    "method_name": "isValid",
+    "return_java_type": "boolean",
+    "parameters": [
+      {
+        "name": "s",
+        "java_type": "String",
+        "min_length": 0,
+        "max_length": 10000
+      }
+    ]
+  },
+  "examples": [
+    { "name": "example_1", "args": { "s": "()" }, "expected": true },
+    { "name": "example_2", "args": { "s": "()[]{}" }, "expected": true },
+    { "name": "example_3", "args": { "s": "(]" }, "expected": false }
+  ],
+  "hidden_tests": [
+    { "name": "hidden_nested", "args": { "s": "{[()()]}" }, "expected": true },
+    { "name": "hidden_mismatch", "args": { "s": "((()))]" }, "expected": false }
+  ]
+}
