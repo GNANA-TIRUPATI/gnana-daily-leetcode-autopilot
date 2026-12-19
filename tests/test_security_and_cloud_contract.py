@@ -95,6 +95,16 @@ def test_scenario_16_cloud_automation_contract_simulated_only() -> None:
     assert "\n  schedule:" not in ci_yaml
     assert "0 20 * * *" not in ci_yaml
 
+    # Confirm interim GitHub Actions mock workflow runs strictly in mock mode at 7 AM IST.
+    mock_wf = (
+        REPO_ROOT / ".github" / "workflows" / "daily-mock-autosubmitter.yml"
+    ).read_text(encoding="utf-8")
+    assert 'cron: "0 7 * * *"' in mock_wf
+    assert 'timezone: "Asia/Kolkata"' in mock_wf
+    assert "--mode DEVELOPMENT_MOCK_MODE" in mock_wf
+    assert "AUTHORIZED_REAL_MODE" not in mock_wf
+    assert "secrets." not in mock_wf
+
     # Confirm Remote Agent environment.json and AGENTS.md exist.
     assert (REPO_ROOT / ".agents" / "environment.json").exists()
     assert (REPO_ROOT / "AGENTS.md").exists()

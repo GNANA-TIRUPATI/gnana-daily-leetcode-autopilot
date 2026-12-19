@@ -1,0 +1,96 @@
+name: Daily Mock AutoSubmitter (7 AM IST)
+
+# Owner-approved interim cloud runner executing DEVELOPMENT_MOCK_MODE on
+# GitHub-hosted Ubuntu runners (no laptop dependency) while Antigravity
+# Remote Agents / cloud Automations are unavailable on the account's
+# antigravity.google.com view (audited 2026-12-19).
+#
+# IMPORTANT:
+#   - This workflow is NOT Google-managed Antigravity Remote Agents.
+#   - This workflow does NOT contact leetcode.com or submit real solutions.
+#   - All verdicts are strictly MOCK_* from MOCK_JUDGE.
+#   - When Antigravity Remote Agents becomes available, disable this schedule
+#     so there is never more than one daily 7:00 AM IST trigger.
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+      timezone: "Asia/Kolkata"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-mock-autosubmitter
+  cancel-in-progress: false
+
+env:
+  TZ: Asia/Kolkata
+
+jobs:
+  run-mock-pipeline:
+    name: Run 12-step mock pipeline (DEVELOPMENT_MOCK_MODE)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Record actual start time
+        id: timing_start
+        run: |
+          echo "utc=$(date -u --iso-8601=seconds)" >> "$GITHUB_OUTPUT"
+          echo "ist=$(TZ=Asia/Kolkata date --iso-8601=seconds)" >> "$GITHUB_OUTPUT"
+          echo "date_ist=$(TZ=Asia/Kolkata date +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+          echo "Run started (UTC): $(date -u --iso-8601=seconds)"
+          echo "Run started (IST): $(TZ=Asia/Kolkata date --iso-8601=seconds)"
+
+      - name: Verify feasibility policy gate
+        run: python -m gnana_autosubmitter feasibility
+
+      - name: Execute 12-step DEVELOPMENT_MOCK_MODE pipeline
+        run: |
+          python -m gnana_autosubmitter run \
+            --mode DEVELOPMENT_MOCK_MODE \
+            --fixture-dir fixtures/mock_challenges \
+            --state-dir state \
+            --output-dir reports
+
+      - name: Record completion time and summary
+        if: always()
+        run: |
+          END_UTC="$(date -u --iso-8601=seconds)"
+          END_IST="$(TZ=Asia/Kolkata date --iso-8601=seconds)"
+          {
+            echo "### GNANA Daily Mock AutoSubmitter (GitHub Actions)"
+            echo ""
+            echo "> **SIMULATED ONLY:** Ran in \`DEVELOPMENT_MOCK_MODE\` against \`MOCK_JUDGE\`. This is **not** Antigravity Remote Agents and **not** a real LeetCode submission."
+            echo ""
+            echo "- **India Date (\`Asia/Kolkata\`):** \`${{ steps.timing_start.outputs.date_ist }}\`"
+            echo "- **Started (UTC / IST):** \`${{ steps.timing_start.outputs.utc }}\` / \`${{ steps.timing_start.outputs.ist }}\`"
+            echo "- **Completed (UTC / IST):** \`${END_UTC}\` / \`${END_IST}\`"
+            echo "- **Policy Gate:** \`BLOCKED_UNSUPPORTED_SUBMISSION\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload mock execution report and audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: daily-mock-report-${{ steps.timing_start.outputs.date_ist }}-${{ github.run_id }}
+          path: |
+            reports/execution-mock-*.json
+            state/history/mock/*.jsonl
+            state/logs/audit.jsonl
+          if-no-files-found: warn
+          retention-days: 30

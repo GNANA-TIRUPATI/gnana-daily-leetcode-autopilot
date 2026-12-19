@@ -19,23 +19,20 @@ Audited on `2026-12-19` (`Asia/Kolkata`):
 | Antigravity CLI (`agy`) | `1.1.19` (outdated for Remote Agents CLI) | Installed `agy --help` does not include `--remote-agent` (documented for newer CLI `1.5.x+`). |
 | Local Sidecar Manager | Not initialized | Documented read-only `GetSidecars` RPC returned `HTTP 400: failed_precondition: sidecar manager not initialized`. |
 | Local `sidecar.json` Automations | **Rejected (laptop-dependent)** | Local `~/.gemini/config/sidecars/<id>/sidecar.json` runs only while this laptop is awake and online. Not installed so we do not silently switch to local execution. |
-| Google-managed Remote Agent Cloud Automation | **Cannot be provisioned or verified from local session** | Cloud automations are managed on `antigravity.google.com` / Remote mode in Antigravity App and require an eligible plan (**Google AI Pro**, **Google AI Ultra**, or **Gemini Team / Workspace PAYG** with *Hosted remote agents* enabled by admin). Not available on Free, Google AI Plus, or Gemini Enterprise on GCP. This local agent session has no tool or API to read account plan tier or create a cloud automation on `antigravity.google.com`. |
+| Google-managed Remote Agent Cloud Automation | **Unavailable on account view (verified live 2026-12-19)** | Verified live in Chrome on `https://antigravity.google.com`: account menu shows **`AI Pro account`**, yet `/`, `/remote`, and `/environments` all show **only** `Remote Control Instances` (`desktop-5gq1vsq-super-jet`, offline) with no Remote Conversations / Remote Projects / Automations UI, and `/automations` returns HTTP `404`. Likely gradual rollout or trial vs. paid AI Pro entitlement (check Google One). |
 | Cloud Secrets Management | Documented & ready for use when Remote Agents is enabled | Remote Agents provides **Network secrets** (proxy-injected, never exposed inside container) and **Environment variables** under **Settings > Environment** / `/credentials`. |
-| Existing GitHub Actions Workflow | `daily.yml` (was 8:00 PM IST cron) | Active on `ubuntu-latest`; last scheduled run (`50368794024`) fired at `2026-12-18T19:12:33Z` (`00:42 IST` — delayed ~4h42m by Actions load). Retired its `0 20 * * *` daily cron to prevent overlapping daily schedules while preserving CI validation on `push`, `pull_request`, and `workflow_dispatch`. |
+| Interim GitHub Actions Mock Schedule | **Active (owner-approved 2026-12-19)** | `.github/workflows/daily-mock-autosubmitter.yml` runs `DEVELOPMENT_MOCK_MODE` daily at **7:00 AM IST** (`0 7 * * *`, `Asia/Kolkata`) on `ubuntu-latest` with zero laptop dependency and no secrets. **NOT** Antigravity Remote Agents and **NOT** real LeetCode submission. |
+| Existing GitHub Actions CI Workflow | `daily.yml` (was 8:00 PM IST cron) | Retired its `0 20 * * *` daily cron to prevent overlapping daily schedules while preserving CI validation on `push`, `pull_request`, and `workflow_dispatch`. |
 
-> **Important Status:** Level 1 (Google-managed cloud automation active & laptop-independent run verified) is **NOT YET ACTIVE**. No local-only sidecar fallback was silently installed.
+> **Important Status:** Antigravity Remote Agent Level 1 is **NOT YET ACTIVE** (waiting on Remote Agents rollout / eligibility on `antigravity.google.com`). An owner-approved **GitHub Actions `7:00 AM IST` mock-mode schedule** (`.github/workflows/daily-mock-autosubmitter.yml`) provides laptop-off cloud execution of `DEVELOPMENT_MOCK_MODE` in the meantime. No local-only sidecar fallback was installed.
 
 ---
 
-## Why No Overlapping GitHub Actions Daily Cron Was Kept
+## Single Daily Schedule Policy
 
-The original repository had `.github/workflows/daily.yml` running daily at **8:00 PM IST** (`0 20 * * *`, `Asia/Kolkata`). To satisfy:
-
-- **One** daily schedule at **7:00 AM IST** (owned by Antigravity Cloud Automation, not GitHub Actions),
-- **No** overlapping daily schedules, and
-- **Preserved** CI validation (`scripts/validate_java.sh` + mock integration suite),
-
-`.github/workflows/daily.yml` was kept strictly as a CI workflow triggered by `push`, `pull_request`, and manual `workflow_dispatch`.
+- **Active daily schedule (interim, owner-approved):** `.github/workflows/daily-mock-autosubmitter.yml` — `0 7 * * *`, `timezone: "Asia/Kolkata"`, `DEVELOPMENT_MOCK_MODE` only, `contents: read`, zero secrets.
+- **CI validation (no cron):** `.github/workflows/daily.yml` runs `scripts/validate_java.sh`, the feasibility gate, and `pytest -v` on `push`, `pull_request`, and `workflow_dispatch`. The former **8:00 PM IST** (`0 20 * * *`) schedule was retired.
+- **Cutover rule:** When **Remote Agents** and **Automations** appear on `antigravity.google.com`, disable/remove the `schedule:` trigger in `.github/workflows/daily-mock-autosubmitter.yml` before enabling the Antigravity Remote Agent schedule so there are never two overlapping daily schedules.
 
 ---
 

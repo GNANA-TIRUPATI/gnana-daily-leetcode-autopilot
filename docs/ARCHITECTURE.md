@@ -35,7 +35,7 @@ flowchart TD
 
 | Level | Status | Notes |
 | --- | --- | --- |
-| Level 1 — Cloud infrastructure | **NOT ACTIVE** | Local Windows session cannot provision Remote Agent cloud automation (`sidecar manager not initialized`, `agy 1.1.19`). Ready-to-attach spec in `automation/cloud_automation_spec.json` and `docs/CLOUD_AUTOMATION_SETUP.md`. |
+| Level 1 — Cloud infrastructure | **PARTIAL (INTERIM GITHUB ACTIONS)** | Antigravity Remote Agents UI is not yet active on the `AI Pro` account's `antigravity.google.com` view (`2026-12-19`). Owner-approved `.github/workflows/daily-mock-autosubmitter.yml` runs `DEVELOPMENT_MOCK_MODE` daily at `7:00 AM IST` on GitHub-hosted Ubuntu runners (no laptop needed, no secrets). Ready-to-attach Remote Agent spec remains in `automation/cloud_automation_spec.json`. |
 | Level 2 — Autonomous solving (mock fixtures) | **IMPLEMENTED** | Date verification, problem analysis, algorithm planning, overflow-safe Java generation, compilation, independent test harness, and 3-attempt repair loop verified locally on JDK 25 & Python 3.14. Live official daily challenge fetch is blocked by policy (no official API). |
 | Level 3 — Mock submission | **IMPLEMENTED** | Ephemeral dummy credentials, session expiry, `MOCK-XXXXXX` IDs, genuine Java evaluation in `MockJudgeServer`, fault injection, `MOCK_*` verdict verification, and duplicate/rate/secret controls verified. |
 | Level 4 — Authorized real submission | **BLOCKED** | Outcome: `BLOCKED_UNSUPPORTED_SUBMISSION` (`docs/FEASIBILITY_REPORT.md`). Adapter remains fail-closed until an official permitted API, secure auth, owner approval, and end-to-end safeguards exist. |

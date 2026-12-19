@@ -6,7 +6,7 @@ A modular, security-first, policy-gated Java problem-solving and mock submission
 
 | Level | Description | Status |
 | --- | --- | --- |
-| **Level 1** | Google-managed cloud infrastructure (`7:00 AM IST` Remote Agent Automation, laptop off) | **Not Active (Requires Cloud UI / Eligible Plan)** — See [docs/CLOUD_AUTOMATION_SETUP.md](docs/CLOUD_AUTOMATION_SETUP.md). No local-only sidecar fallback was installed. |
+| **Level 1** | Google-managed cloud infrastructure (`7:00 AM IST` Remote Agent Automation, laptop off) | **Remote Agents Blocked; Interim GitHub Actions Mock Schedule Active** — Live check on `antigravity.google.com` (`2026-12-19`) showed `AI Pro account` with only `Remote Control Instances` (`/automations` 404). Owner approved [daily-mock-autosubmitter.yml](.github/workflows/daily-mock-autosubmitter.yml) for daily `7:00 AM IST` `DEVELOPMENT_MOCK_MODE` cloud runs in the interim. See [docs/CLOUD_AUTOMATION_SETUP.md](docs/CLOUD_AUTOMATION_SETUP.md). |
 | **Level 2** | Autonomous solving (date verification, analysis, algorithm planning, Java codegen, compilation, independent tests, 3-attempt repair) | **Implemented (Mock Fixtures)** — Verified end-to-end on real `javac`/`java` across 6 algorithmic problem types. Live official challenge fetching is policy-blocked (no official API). |
 | **Level 3** | Mock submission (dummy auth, session expiry, `MOCK_JUDGE`, `MOCK_*` verdict verification, fault handling, secret masking) | **Implemented & Tested** — Runs strictly in `DEVELOPMENT_MOCK_MODE` with isolated mock/real ledgers. |
 | **Level 4** | Authorized real LeetCode submission & real verdict verification | **Blocked (`BLOCKED_UNSUPPORTED_SUBMISSION`)** — See [docs/FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md). |
