@@ -31,7 +31,7 @@ class AlgorithmPlanner:
 
     _PLANS: dict[str, dict[str, object]] = {
         "two_sum": {
-            "selected_algorithm": "Single-pass complement lookup with HashMap<Integer, Integer>",
+            "selected_algorithm": "Single-pass complement lookup with HashMap<Long, Integer>",
             "category": "HashMap",
             "considered_approaches": ("Arrays (brute force)", "Sorting + Two Pointers", "HashMap"),
             "rejected_approaches": (
